@@ -42,16 +42,19 @@ export default defineConfig({
   projects: [
     {
       name: 'chromium',
+      testIgnore: '**/api/**', // Ignore API tests for Chromium
       use: { ...devices['Desktop Chrome'] },
     },
 
     {
       name: 'firefox',
+      testIgnore: '**/api/**', // Ignore API tests for Firefox
       use: { ...devices['Desktop Firefox'] },
     },
 
     {
       name: 'webkit',
+      testIgnore: '**/api/**', // Ignore API tests for WebKit
       use: { ...devices['Desktop Safari'] },
     },
 
@@ -74,9 +77,14 @@ export default defineConfig({
     //   name: 'Google Chrome',
     //   use: { ...devices['Desktop Chrome'], channel: 'chrome' },
     // },
+        {
+      name: 'api',
+      testMatch: '**/api/**/*.spec.ts', // Only API tests, no browser
+      use: { baseURL: 'https://restful-booker.herokuapp.com' },
+    },
   ],
 
-  /* Run your local dev server before starting the tests */
+  /* Run your local dev server before starting the tests */ 
   // webServer: {
   //   command: 'npm run start',
   //   url: 'http://localhost:3000',
