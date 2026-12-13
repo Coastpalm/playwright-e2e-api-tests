@@ -80,7 +80,7 @@ export default defineConfig({
         {
       name: 'api',
       testMatch: '**/api/**/*.spec.ts', // Only API tests, no browser
-      use: { baseURL: 'https://restful-booker.herokuapp.com' },
+     use: { baseURL: 'https://petstore.swagger.io/v2/' },
     },
   ],
 

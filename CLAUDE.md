@@ -35,7 +35,7 @@ npx tsc --noEmit                          # type-check (no tsconfig yet; Playwri
 `.github/workflows/playwright.yml` runs on push/PR to `main`/`master`: `npm ci` → install browsers → `npx playwright test`, uploading `playwright-report/` as an artifact (30-day retention).
 
 ## Conventions
-- Target apps: UI https://www.saucedemo.com, API https://restful-booker.herokuapp.com
+- - Target apps: UI https://www.saucedemo.com, API https://petstore.swagger.io/v2/ (Swagger Petstore). API request paths have no leading slash (e.g. 'pet', not '/pet') because baseURL ends with /v2/.
 - Page Object Model: one class per page in /pages, locators as readonly fields
 - Locators: prefer getByRole / getByTestId (data-test attribute); never XPath, no long CSS chains
 - No waitForTimeout; rely on Playwright auto-waiting and web-first assertions
