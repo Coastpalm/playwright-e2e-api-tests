@@ -10,7 +10,7 @@ Locators (verified; prefer data-test):
 - login button: getByTestId('login-button') (input type=submit, value "Login"; also getByRole('button',{name:'Login'}))
 - error banner: getByTestId('error') (h3)
 - error dismiss button: getByTestId('error-button') (aria-label "Dismiss error")
-- field error icons: svg.error_icon inside each input container (2 when error shown, 0 after dismiss) - no data-test; fields get class "error" on error
+- field error icons: svg.error_icon inside each input container (2 when error shown, 0 after dismiss) - accepted exception to the data-test rule (no data-test attribute exists in the site); fields get class "error" on error
 - credentials hint panel: getByTestId('login-credentials'), getByTestId('login-password'); logo text "Swag Labs"
 - post-login: getByTestId('title') = "Products"; menu: getByRole('button',{name:'Open Menu'}); logout: getByTestId('logout-sidebar-link')
 Note: Playwright default testIdAttribute is data-testid, so playwright.config must set use.testIdAttribute = 'data-test'.
@@ -45,7 +45,7 @@ Observed behaviours / surprises:
 
 #### 1.1. should log in and land on inventory page when valid standard_user credentials are submitted @smoke @ui
 
-**File:** `tests/login/login-success.spec.ts`
+**File:** `tests/ui/login.spec.ts`
 
 **Steps:**
   1. Open the login page at / ; use users.standard (standard_user / secret_sauce) from test-data
@@ -57,7 +57,7 @@ Observed behaviours / surprises:
 
 #### 1.2. should log in successfully when each other accepted user is used (problem, performance_glitch, error, visual) @regression @ui
 
-**File:** `tests/login/login-accepted-users.spec.ts`
+**File:** `tests/ui/login.spec.ts`
 
 **Steps:**
   1. Parameterised over problem_user, performance_glitch_user, error_user, visual_user with secret_sauce; log in via UI
@@ -65,7 +65,7 @@ Observed behaviours / surprises:
 
 #### 1.3. should log in when Enter key is pressed in the password field @regression @ui
 
-**File:** `tests/login/login-enter-key.spec.ts`
+**File:** `tests/ui/login.spec.ts`
 
 **Steps:**
   1. Fill valid standard_user credentials and press Enter in the password field instead of clicking Login
@@ -73,7 +73,7 @@ Observed behaviours / surprises:
 
 #### 1.4. should return to login page with empty fields when user logs out @smoke @ui
 
-**File:** `tests/login/logout-returns-to-login.spec.ts`
+**File:** `tests/ui/session.spec.ts`
 
 **Steps:**
   1. Log in as standard_user, click Open Menu, click Logout (getByTestId('logout-sidebar-link'))
@@ -82,7 +82,7 @@ Observed behaviours / surprises:
 
 #### 1.5. should show login form with masked password and credentials hint when page loads @regression @ui
 
-**File:** `tests/login/login-page-layout.spec.ts`
+**File:** `tests/ui/login.spec.ts`
 
 **Steps:**
   1. Open /
@@ -93,7 +93,7 @@ Observed behaviours / surprises:
 
 #### 1.6. should show username required error when both fields are empty @smoke @ui
 
-**File:** `tests/login/login-empty-both.spec.ts`
+**File:** `tests/ui/login.spec.ts`
 
 **Steps:**
   1. Click Login with both fields empty
@@ -103,7 +103,7 @@ Observed behaviours / surprises:
 
 #### 1.7. should show username required error when username is empty and password is filled @regression @ui
 
-**File:** `tests/login/login-empty-username.spec.ts`
+**File:** `tests/ui/login.spec.ts`
 
 **Steps:**
   1. Fill only password (secret_sauce), click Login
@@ -112,7 +112,7 @@ Observed behaviours / surprises:
 
 #### 1.8. should show password required error when password is empty and username is filled @regression @ui
 
-**File:** `tests/login/login-empty-password.spec.ts`
+**File:** `tests/ui/login.spec.ts`
 
 **Steps:**
   1. Fill only username standard_user, click Login
@@ -121,7 +121,7 @@ Observed behaviours / surprises:
 
 #### 1.9. should show invalid credentials error when username does not exist @regression @ui
 
-**File:** `tests/login/login-wrong-username.spec.ts`
+**File:** `tests/ui/login.spec.ts`
 
 **Steps:**
   1. Enter invalid_user with secret_sauce, click Login
@@ -130,43 +130,79 @@ Observed behaviours / surprises:
 
 #### 1.10. should show invalid credentials error when password is wrong @regression @ui
 
-**File:** `tests/login/login-wrong-password.spec.ts`
+**File:** `tests/ui/login.spec.ts`
 
 **Steps:**
   1. Enter standard_user with wrong_password, click Login
     - expect: Error banner text equals INVALID_CREDENTIALS
-    - expect: URL stays /; password field content not required to persist
+    - expect: URL stays /
 
 #### 1.11. should show locked out error when locked_out_user logs in @smoke @ui
 
-**File:** `tests/login/login-locked-out.spec.ts`
+**File:** `tests/ui/login.spec.ts`
 
 **Steps:**
   1. Enter locked_out_user with secret_sauce, click Login
     - expect: Error banner text equals LOCKED_OUT
     - expect: URL stays / and inventory is not shown
 
-#### 1.12. should reject login when username has different letter case @regression @ui
+#### 1.12. should reject login when username or password has different letter case @regression @ui
 
-**File:** `tests/login/login-case-sensitivity.spec.ts`
+**File:** `tests/ui/login.spec.ts`
+
+**Test cases (one input = one test):**
+
+##### 1.12.1. should reject login when username is all uppercase @regression @ui
 
 **Steps:**
-  1. Enter STANDARD_USER (and separately Standard_User) with secret_sauce; also standard_user with SECRET_SAUCE
-    - expect: Error banner equals INVALID_CREDENTIALS in each case
+  1. Enter STANDARD_USER with secret_sauce, click Login
+    - expect: Error banner equals INVALID_CREDENTIALS
+    - expect: User stays on login page
+
+##### 1.12.2. should reject login when username is in mixed case @regression @ui
+
+**Steps:**
+  1. Enter Standard_User with secret_sauce, click Login
+    - expect: Error banner equals INVALID_CREDENTIALS
+    - expect: User stays on login page
+
+##### 1.12.3. should reject login when password is all uppercase @regression @ui
+
+**Steps:**
+  1. Enter standard_user with SECRET_SAUCE, click Login
+    - expect: Error banner equals INVALID_CREDENTIALS
     - expect: User stays on login page
 
 #### 1.13. should reject login when username or password has leading or trailing whitespace @regression @ui
 
-**File:** `tests/login/login-whitespace.spec.ts`
+**File:** `tests/ui/login.spec.ts`
+
+**Test cases (one input = one test):**
+
+##### 1.13.1. should reject login when username has leading whitespace @regression @ui
 
 **Steps:**
-  1. Parameterise: ' standard_user', 'standard_user ' with secret_sauce; and standard_user with 'secret_sauce '
+  1. Enter ' standard_user' with 'secret_sauce', click Login
+    - expect: Error banner equals INVALID_CREDENTIALS (whitespace not trimmed)
+    - expect: User stays on login page
+
+##### 1.13.2. should reject login when username has trailing whitespace @regression @ui
+
+**Steps:**
+  1. Enter 'standard_user ' with 'secret_sauce', click Login
+    - expect: Error banner equals INVALID_CREDENTIALS (whitespace not trimmed)
+    - expect: User stays on login page
+
+##### 1.13.3. should reject login when password has trailing whitespace @regression @ui
+
+**Steps:**
+  1. Enter 'standard_user' with 'secret_sauce ', click Login
     - expect: Error banner equals INVALID_CREDENTIALS (whitespace not trimmed)
     - expect: User stays on login page
 
 #### 1.14. should hide error banner and field error icons when dismiss button is clicked @regression @ui
 
-**File:** `tests/login/login-error-dismiss.spec.ts`
+**File:** `tests/ui/login.spec.ts`
 
 **Steps:**
   1. Click Login with empty fields to trigger error
@@ -176,7 +212,7 @@ Observed behaviours / surprises:
 
 #### 1.15. should clear previous error and log in when valid credentials are entered after a failed attempt @regression @ui
 
-**File:** `tests/login/login-recover-after-error.spec.ts`
+**File:** `tests/ui/login.spec.ts`
 
 **Steps:**
   1. Submit wrong password to get error, then correct password and click Login
@@ -184,7 +220,7 @@ Observed behaviours / surprises:
 
 #### 1.16. should show not logged in error when /inventory.html is opened without login @smoke @ui
 
-**File:** `tests/login/login-direct-access.spec.ts`
+**File:** `tests/ui/session.spec.ts`
 
 **Steps:**
   1. In a fresh context navigate directly to /inventory.html
@@ -193,7 +229,7 @@ Observed behaviours / surprises:
 
 #### 1.17. should block access to inventory when browser Back is used after logout @regression @ui
 
-**File:** `tests/login/login-back-after-logout.spec.ts`
+**File:** `tests/ui/session.spec.ts`
 
 **Steps:**
   1. Log in as standard_user, log out, press browser Back
@@ -201,8 +237,24 @@ Observed behaviours / surprises:
 
 #### 1.18. should not execute or break the page when special characters or very long input are submitted @regression @ui
 
-**File:** `tests/login/login-special-input.spec.ts`
+**File:** `tests/ui/login.spec.ts`
+
+**Test cases (one input = one test):**
+
+##### 1.18.1. should reject login without executing script when username contains an HTML script tag @regression @ui
 
 **Steps:**
-  1. Submit username '<script>alert(1)</script>' and a 500-char string with any password; also SQL-like "' OR 1=1 --"
+  1. Submit username '<script>alert(1)</script>' with any password
+    - expect: Error banner equals INVALID_CREDENTIALS; no dialog fired; no login; page remains functional
+
+##### 1.18.2. should reject login when username is a 500-character string @regression @ui
+
+**Steps:**
+  1. Submit a 500-char string as username with any password
+    - expect: Error banner equals INVALID_CREDENTIALS; no dialog fired; no login; page remains functional
+
+##### 1.18.3. should reject login when username contains an SQL-like string @regression @ui
+
+**Steps:**
+  1. Submit username "' OR 1=1 --" with any password
     - expect: Error banner equals INVALID_CREDENTIALS; no dialog fired; no login; page remains functional
