@@ -4,6 +4,8 @@
 
 Scope: login page only of https://www.saucedemo.com (logout only to verify return to login). All scenarios assume a fresh browser context (no cookies/storage) starting at the login page. Verified on the live site on 2026-12-10.
 
+No formal requirements available. Scenarios are derived from observed site behaviour and common login risks (validation, authentication errors, session security, unsafe input).
+
 Locators (verified; prefer data-test):
 - username input: getByTestId('username') ([data-test="username"], id user-name, type text, placeholder "Username")
 - password input: getByTestId('password') (type password, placeholder "Password")
@@ -36,6 +38,7 @@ Observed behaviours / surprises:
 - All 5 non-locked users reach /inventory.html with credentials only; problem/performance_glitch/error/visual users differ only after login (out of scope; performance_glitch_user may be slower, so rely on web-first assertion auto-wait, no waitForTimeout).
 - Console shows 1 error entry on the site during the run (not investigated; possibly 401 from a third-party/analytics call, or the direct-navigation case).
 - Logging in does not preserve typed username after logout (field is empty).
+- Username and password inputs have no maxlength attribute (checked manually in DevTools), so there are no length boundaries to test; 1.18.2 checks that very long input does not break the page.
 
 ## Test Scenarios
 
@@ -258,3 +261,27 @@ Observed behaviours / surprises:
 **Steps:**
   1. Submit username "' OR 1=1 --" with any password
     - expect: Error banner equals INVALID_CREDENTIALS; no dialog fired; no login; page remains functional
+
+#### 1.19. should stay logged in when the inventory page is reloaded @regression @ui
+
+**File:** `tests/ui/session.spec.ts`
+
+**Steps:**
+  1. Log in as standard_user
+    - expect: URL is /inventory.html and title is 'Products'
+  2. Reload the page
+    - expect: URL is still /inventory.html and title is 'Products'
+    - expect: Product list is visible
+    - expect: Login form and error banner are not shown
+
+#### 1.20. should move focus from username to password to login button when Tab is pressed @regression @ui
+
+**File:** `tests/ui/login.spec.ts`
+
+**Steps:**
+  1. Open / and click the username input
+    - expect: Username input is focused
+  2. Press Tab
+    - expect: Password input is focused
+  3. Press Tab again
+    - expect: Login button is focused
