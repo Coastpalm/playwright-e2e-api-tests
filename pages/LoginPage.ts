@@ -9,6 +9,7 @@ export class LoginPage {
     readonly errorDismissButton: Locator;
     readonly errorIcons: Locator;
     readonly credentialsPanel: Locator;
+    readonly passwordHintPanel: Locator;
 
     constructor(page: Page) {
         this.page = page;
@@ -19,6 +20,7 @@ export class LoginPage {
         this.errorDismissButton = page.getByTestId('error-button');
         this.errorIcons = page.locator('svg.error_icon');
         this.credentialsPanel = page.getByTestId('login-credentials');
+        this.passwordHintPanel = page.getByTestId('login-password');
 }
 
 async goto() {
@@ -36,5 +38,9 @@ async submitWithEnter (username: string, password: string) {
     await this.usernameInput.fill(username);
     await this.passwordInput.fill(password);
     await this.passwordInput.press('Enter');
+}
+
+async dismissError() {
+    await this.errorDismissButton.click();
 }
 }
