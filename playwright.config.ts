@@ -25,11 +25,17 @@ export default defineConfig({
   reporter: 'html',
   /* Shared settings for all the projects below. See https://playwright.dev/docs/api/class-testoptions. */
   use: {
-    /* Base URL to use in actions like `await page.goto('')`. */
-    // baseURL: 'http://localhost:3000',
+    /* Base URL to use in actions like `await page.goto('/')`. */
+    baseURL: 'https://www.saucedemo.com',
+
+    /* Sauce Demo marks elements with data-test, not the default data-testid */
+    testIdAttribute: 'data-test',
 
     /* Collect trace when retrying the failed test. See https://playwright.dev/docs/trace-viewer */
     trace: 'on-first-retry',
+
+    /* Save a screenshot only when a test fails */
+    screenshot: 'only-on-failure',
   },
 
   /* Configure projects for major browsers */
