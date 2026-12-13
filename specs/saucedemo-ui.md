@@ -33,7 +33,7 @@ Observed behaviours / surprises:
 - Wrong-username and wrong-password give the identical generic message (no user enumeration).
 - Username and password are case sensitive; leading/trailing whitespace is NOT trimmed (login fails, generic message), including trailing space on password.
 - Error banner dismiss (X) removes the banner and the red field error state/both icons; both fields get the error class/icons for every error type.
-- Direct navigation to /inventory.html without login keeps the URL at /inventory.html but renders the login form with the NOT_LOGGED_IN error banner.
+- Opening /inventory.html without login, and browser Back after logout, now redirect to / and show the NOT_LOGGED_IN error (observed on 2026-12-13; earlier runs kept the /inventory.html URL). Tests 1.16 and 1.17 intentionally check the error and hidden products, not the URL.
 - After logout, browser Back to /inventory.html shows the login page with the NOT_LOGGED_IN error (session cleared).
 - All 5 non-locked users reach /inventory.html with credentials only; problem/performance_glitch/error/visual users differ only after login (out of scope; performance_glitch_user may be slower, so rely on web-first assertion auto-wait, no waitForTimeout).
 - Console shows 1 error entry on the site during the run (not investigated; possibly 401 from a third-party/analytics call, or the direct-navigation case).
