@@ -1,65 +1,8 @@
-import { test as base, expect, type APIRequestContext, type APIResponse } from '@playwright/test';
+import { test as base, expect } from '@playwright/test';
 import { buildPet, type Pet } from '../../test-data/pets';
 import { buildOrder, type Order } from '../../test-data/orders';
-
-// Ask for JSON explicitly: the server can answer in XML otherwise.
-const accept = { Accept: 'application/json' };
-
-/** Pet endpoints. Paths have no leading slash: baseURL ends with /v2/. Returns raw responses so tests own their assertions. */
-export class PetApi {
-  constructor(private readonly request: APIRequestContext) {}
-
-  create(pet: object): Promise<APIResponse> {
-    return this.request.post('pet', { data: pet, headers: accept });
-  }
-
-  /** Sends the body as-is. With no Content-Type in `headers`, none is sent. */
-  createRaw(body: string, headers: Record<string, string> = {}): Promise<APIResponse> {
-    return this.request.post('pet', { data: body, headers: { ...accept, ...headers } });
-  }
-
-  get(id: number): Promise<APIResponse> {
-    return this.request.get(`pet/${id}`, { headers: accept });
-  }
-
-  update(pet: object): Promise<APIResponse> {
-    return this.request.put('pet', { data: pet, headers: accept });
-  }
-
-  /** Sends the body as-is. With no Content-Type in `headers`, none is sent. */
-  updateRaw(body: string, headers: Record<string, string> = {}): Promise<APIResponse> {
-    return this.request.put('pet', { data: body, headers: { ...accept, ...headers } });
-  }
-
-  findByStatus(status: string): Promise<APIResponse> {
-    return this.request.get('pet/findByStatus', { params: { status }, headers: accept });
-  }
-
-  delete(id: number): Promise<APIResponse> {
-    return this.request.delete(`pet/${id}`, { headers: accept });
-  }
-}
-
-/** Store endpoints. */
-export class StoreApi {
-  constructor(private readonly request: APIRequestContext) {}
-
-  placeOrder(order: object): Promise<APIResponse> {
-    return this.request.post('store/order', { data: order, headers: accept });
-  }
-
-  getOrder(id: number): Promise<APIResponse> {
-    return this.request.get(`store/order/${id}`, { headers: accept });
-  }
-
-  deleteOrder(id: number): Promise<APIResponse> {
-    return this.request.delete(`store/order/${id}`, { headers: accept });
-  }
-
-  getInventory(): Promise<APIResponse> {
-    return this.request.get('store/inventory', { headers: accept });
-  }
-}
+import { PetApi } from '../../api-clients/PetApi';
+import { StoreApi } from '../../api-clients/StoreApi';
 
 /** Ids a test created directly (not through createPet/createOrder), deleted after the test. */
 export type Cleanup = {

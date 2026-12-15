@@ -1,0 +1,1 @@
+export const accept = { Accept: 'application/json' };
