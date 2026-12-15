@@ -30,9 +30,11 @@ test('should show locked out error when locked_out_user logs in @smoke @ui', { a
 for (const user of ['problem', 'glitch', 'error', 'visual'] as const) {
   test(`should log in successfully when ${users[user]} is used @regression @ui`, { annotation: { type: 'test-plan', description: '1.2' } }, async ({ page }) => {
     // 1. Log in via UI with secret_sauce
+    // performance_glitch_user is intentionally slow on Sauce Demo, so it gets more time
+    const timeout = user === 'glitch' ? 15_000 : undefined;
     await loginPage.login(users[user], PASSWORD);
-    await expect(page).toHaveURL(/inventory/);
-    await expect(inventoryPage.title).toHaveText('Products');
+    await expect(page).toHaveURL(/inventory/, { timeout });
+    await expect(inventoryPage.title).toHaveText('Products', { timeout });
   });
 }
 
